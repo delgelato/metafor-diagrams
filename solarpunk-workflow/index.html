@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solarpunk Two-AI Workflow</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f2e8; --card: #ffffff; --sub: #f0eadb; --text: #1e1814; --muted: #5c5044;
+      --border: #d8ccb4; --primary: #2f6f58; --primary-fg: #ffffff; --warn: #b4690e;
+      --link: #1f6496; --ok: #2c7a4b; --code: #6b3f24;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121824; --card: #1a2334; --sub: #121a28; --text: #eae6da; --muted: #9ea8b8;
+        --border: #2e3c54; --primary: #d6b25e; --primary-fg: #121824; --warn: #f0b44c;
+        --link: #6cc0ee; --ok: #6bd18a; --code: #eccf8c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    main { max-width: 1020px; margin: 0 auto; padding: 24px 18px; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 18px; }
+    .top h1 { margin: 0; font-size: 1.25rem; }
+    .back { color: var(--link); font-size: 0.85rem; text-decoration: none; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 780px) { .cols { grid-template-columns: 1fr; } }
+    .lane { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; transition: opacity 0.2s ease; }
+    .lane h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 0.96rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill { font-size: 0.72rem; font-family: ui-monospace, monospace; background: var(--sub); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; }
+    .box { background: var(--sub); border: 1px solid var(--border); border-radius: 7px; padding: 10px; margin-bottom: 8px; font-size: 0.84rem; }
+    .box strong { display: block; margin-bottom: 2px; }
+    code { font-family: ui-monospace, monospace; color: var(--code); font-size: 0.82rem; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .link { color: var(--link); font-weight: 700; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    footer { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div>
+        <a class="back" href="../">&larr; All diagrams</a>
+        <h1>Solarpunk Two-AI Workflow</h1>
+      </div>
+      <div class="filters" role="tablist" aria-label="Filter lane">
+        <button data-mode="all" class="active">Full Split</button>
+        <button data-mode="claude">You + Claude</button>
+        <button data-mode="bridge">File Bridge</button>
+        <button data-mode="gemini">Designer + Gemini</button>
+      </div>
+    </div>
+
+    <div class="cols">
+      <section id="lane-claude" class="lane">
+        <h2><span>You &rarr; Claude Code (GM)</span><span class="pill">Code + Unity</span></h2>
+        <div class="box">
+          <strong>General Manager (GM)</strong>
+          Keeps task list, writes <code>C-###</code> orders, reviews deliveries, owns Plastic commits.
+        </div>
+        <div class="box">
+          <strong>4 Claude Workers</strong>
+          World &middot; Gameplay &middot; Story &middot; Front. Own C#, scenes, prefabs, <code>.asset</code>, tools, Unity tests, and builds.
+        </div>
+      </section>
+
+      <section id="lane-bridge" class="lane">
+        <h2><span>Shared File Bridge</span><span class="pill">.claude/</span></h2>
+        <div class="box row">
+          <div><code>EDITOR_LOCK.txt</code><br />One AI writes <code>Assets/</code> at a time. Busy &rarr; Gemini stages in outbox.</div>
+          <span class="warn">Gate</span>
+        </div>
+        <div class="box row">
+          <div><code>gemini-inbox.md</code><br />Claude GM posts <code>C-###</code> tasks &rarr; watcher pings Gemini.</div>
+          <span class="link">&rarr;</span>
+        </div>
+        <div class="box row">
+          <div><code>gemini-outbox/G-###</code><br />Gemini delivers files + report &rarr; Claude installs, tests, commits.</div>
+          <span class="ok">&larr;</span>
+        </div>
+        <div class="box" style="margin-bottom:0">
+          Shared: <code>.uss .uxml .shader</code> &middot; Plastic: Claude commits
+        </div>
+      </section>
+
+      <section id="lane-gemini" class="lane">
+        <h2><span>Designer &rarr; Gemini</span><span class="pill">Non-Code</span></h2>
+        <div class="box">
+          <strong>Art, Models, Audio &amp; Story</strong>
+          Pixel icons, placeholder sheets, Blender props (<code>16 px/m</code>), sound cuts, <code>.ink</code> drafts &amp; ID translations.
+        </div>
+        <div class="box">
+          <strong>Marketing, Partners &amp; Wiki</strong>
+          Itch copy, press kit, videos, partner briefs (approval required before sending or posting).
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div><strong>Back-and-forth rule:</strong> Gemini makes base/placeholders &rarr; human edits early &rarr; Gemini continues from the human's file.</div>
+      <div>Sync: Inbox watcher + <code>state/gemini.md</code></div>
+    </footer>
+  </main>
+
+  <script>
+    const btns = document.querySelectorAll('button[data-mode]');
+    const lanes = {
+      claude: document.getElementById('lane-claude'),
+      bridge: document.getElementById('lane-bridge'),
+      gemini: document.getElementById('lane-gemini'),
+    };
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      const m = btn.dataset.mode;
+      btns.forEach(b => b.classList.toggle('active', b === btn));
+      Object.entries(lanes).forEach(([k, el]) => {
+        el.style.opacity = (m === 'all' || m === k) ? '1' : '0.32';
+      });
+    }));
+  </script>
+</body>
+</html>
